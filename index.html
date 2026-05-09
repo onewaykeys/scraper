@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Key Innovations — Búsqueda OEM / FCC / MPN</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; font-size: 13px; }
+  .top { background: #1a1a2e; color: #fff; padding: 18px 24px; display: flex; align-items: center; gap: 12px; }
+  .top h1 { font-size: 17px; font-weight: 600; }
+  .top span { font-size: 12px; opacity: .6; margin-left: auto; }
+  .body { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat { background: #fff; border-radius: 8px; padding: 12px 14px; border: 1px solid #e5e5e5; }
+  .stat-label { font-size: 11px; color: #888; margin-bottom: 3px; }
+  .stat-val { font-size: 22px; font-weight: 700; color: #1a1a1a; }
+  .stat-val.g { color: #16a34a; } .stat-val.r { color: #dc2626; } .stat-val.a { color: #d97706; } .stat-val.b { color: #2563eb; }
+  .ctrl { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+  button { border: 1px solid #d1d5db; border-radius: 7px; padding: 7px 16px; cursor: pointer; font-size: 12px; font-weight: 600; background: #fff; color: #374151; display: inline-flex; align-items: center; gap: 5px; transition: background .15s; }
+  button:hover:not(:disabled) { background: #f3f4f6; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.go { background: #16a34a; border-color: #16a34a; color: #fff; }
+  button.go:hover:not(:disabled) { background: #15803d; }
+  button.stp { background: #dc2626; border-color: #dc2626; color: #fff; }
+  button.stp:hover:not(:disabled) { background: #b91c1c; }
+  button.exp { background: #2563eb; border-color: #2563eb; color: #fff; }
+  button.exp:hover:not(:disabled) { background: #1d4ed8; }
+  .pb-wrap { background: #e5e7eb; border-radius: 100px; height: 6px; margin-bottom: 8px; overflow: hidden; }
+  .pb { height: 100%; background: #16a34a; border-radius: 100px; width: 0%; transition: width .3s; }
+  .log { font-size: 11px; color: #6b7280; font-family: 'Courier New', monospace; margin-bottom: 12px; min-height: 16px; padding: 6px 10px; background: #f9fafb; border-radius: 6px; border: 1px solid #e5e7eb; }
+  .filter-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filter-row input, .filter-row select { border: 1px solid #d1d5db; border-radius: 7px; padding: 6px 10px; font-size: 12px; background: #fff; color: #374151; }
+  .filter-row input { flex: 1; min-width: 200px; }
+  .tbl-wrap { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  thead { background: #f9fafb; position: sticky; top: 0; z-index: 2; }
+  th { font-size: 10px; font-weight: 700; color: #6b7280; padding: 8px 10px; text-align: left; border-bottom: 1px solid #e5e7eb; text-transform: uppercase; letter-spacing: .05em; }
+  td { padding: 7px 10px; font-size: 11px; border-bottom: 1px solid #f3f4f6; vertical-align: top; word-break: break-word; color: #1a1a1a; }
+  tr:last-child td { border-bottom: none; }
+  tr.cur td { background: #fefce8; }
+  tr:hover td { background: #f9fafb; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 9px; font-weight: 700; }
+  .bp { background: #f3f4f6; color: #6b7280; }
+  .bo { background: #dcfce7; color: #16a34a; }
+  .be { background: #fee2e2; color: #dc2626; }
+  .bw { background: #fef3c7; color: #d97706; }
+  .tags { display: flex; flex-wrap: wrap; gap: 3px; }
+  .tag { padding: 2px 7px; border-radius: 100px; font-size: 9px; font-weight: 600; }
+  .toem { background: #dbeafe; color: #1d4ed8; }
+  .tfcc { background: #dcfce7; color: #15803d; }
+  .tmpn { background: #fef3c7; color: #b45309; }
+  .c1{width:18%}.c2{width:9%}.c3{width:9%}.c4{width:22%}.c5{width:21%}.c6{width:21%}
+  .info { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 12px; color: #1e40af; line-height: 1.6; }
+  .delay-wrap { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #6b7280; }
+  .delay-wrap select { padding: 5px 8px; font-size: 11px; border: 1px solid #d1d5db; border-radius: 6px; }
+  .saved { font-size: 11px; color: #16a34a; margin-left: 8px; display: none; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+  <h1>Key Innovations — Búsqueda OEM / FCC / MPN</h1>
+  <span>406 productos · keyinnovations.com</span>
+</div>
+
+<div class="body">
+
+  <div class="info">
+    <strong>Cómo funciona:</strong> Esta herramienta abre cada página de producto en keyinnovations.com directamente desde tu navegador y extrae los campos OEM, FCC y MPN. Cuando termines, haz clic en <strong>"Exportar CSV"</strong> para guardar todos los datos. El progreso se guarda automáticamente en tu navegador — si cierras y vuelves a abrir el archivo, tus datos no se pierden.<br><br>
+    <strong>Nota:</strong> Si el sitio bloquea alguna petición, ese producto aparecerá en rojo. Usa "Reintentar errores" al final para intentar de nuevo.
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Total</div><div class="stat-val" id="s0">406</div></div>
+    <div class="stat"><div class="stat-label">Completos</div><div class="stat-val g" id="s1">0</div></div>
+    <div class="stat"><div class="stat-label">Parciales</div><div class="stat-val a" id="s2">0</div></div>
+    <div class="stat"><div class="stat-label">Sin datos</div><div class="stat-val r" id="s3">0</div></div>
+    <div class="stat"><div class="stat-label">Pendientes</div><div class="stat-val b" id="s4">406</div></div>
+  </div>
+
+  <div class="ctrl">
+    <button class="go" id="btnStart" onclick="startProcess()">▶ Iniciar búsqueda</button>
+    <button class="stp" id="btnStop" onclick="pauseProcess()" disabled>⏸ Pausar</button>
+    <button id="btnRetry" onclick="retryErrors()" disabled>↺ Reintentar errores</button>
+    <button class="exp" id="btnExp" onclick="exportCSV()" disabled>⬇ Exportar CSV</button>
+    <button onclick="clearSaved()">🗑 Reiniciar todo</button>
+    <div class="delay-wrap">
+      <label>Velocidad:</label>
+      <select id="delay">
+        <option value="300">Rápida</option>
+        <option value="800" selected>Normal</option>
+        <option value="1800">Lenta (si hay errores)</option>
+      </select>
+    </div>
+    <span class="saved" id="savedMsg">✓ Progreso guardado</span>
+  </div>
+
+  <div class="pb-wrap"><div class="pb" id="pb"></div></div>
+  <div class="log" id="log">Listo. Presiona "Iniciar búsqueda" para comenzar.</div>
+
+  <div class="filter-row">
+    <input id="search" type="text" placeholder="Buscar por SKU, Item #, OEM, FCC o MPN..." oninput="applyFilter()">
+    <select id="fSt" onchange="applyFilter()">
+      <option value="">Todos los estados</option>
+      <option value="ok">Completos</option>
+      <option value="partial">Parciales</option>
+      <option value="error">Sin datos</option>
+      <option value="pending">Pendiente</option>
+    </select>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th class="c1">SKU</th>
+        <th class="c2">Item #</th>
+        <th class="c3">Estado</th>
+        <th class="c4">OEM #</th>
+        <th class="c5">FCC ID</th>
+        <th class="c6">MPN</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+const KEYS=[{"s":"GM-793 K2G","i":131959},{"s":"MK-B119PT K2G","i":45032},{"s":"MK-B111PT K2G","i":45030},{"s":"AUT-IKEYGM5TPR","i":150464},{"s":"CHRY-1622 K2G","i":63674},{"s":"MK-Y170PT K2G","i":44979},{"s":"MK-NI04PT K2G","i":45604},{"s":"AUT-IKEYAT5TPR","i":150476},{"s":"MK-NI07PT K2G","i":87131},{"s":"AUT-IKEYNS5TPR","i":150469},{"s":"GM-796 K2G","i":61384},{"s":"FORD-R8067-80 K2G","i":150739},{"s":"AUT-IKEYAT4TP","i":150473},{"s":"AUT-IKEYNS4TP","i":150468},{"s":"MK-HO03PT K2G","i":45038},{"s":"AUT-IKEYAT4PR","i":150472},{"s":"CHRY-1643 K2G","i":48540},{"s":"FOBIK-2102 K2G","i":187522},{"s":"MK-Y164PT K2G","i":44976},{"s":"MK-R8128 K2G","i":157272},{"s":"AUT-IKEYCR5TPR","i":150462},{"s":"FORD-R8130 K2G","i":121621},{"s":"MK-VW-48CAN K2G","i":45621},{"s":"AUT-IKEYGM4TP","i":150463},{"s":"FOBIK-2205 K2G","i":187519},{"s":"FORD-R8046 K2G","i":150735},{"s":"AUT-IKEYAT3P","i":150470},{"s":"GM-834 K2G","i":119004},{"s":"MK-H94PT K2G","i":27986},{"s":"NIS-343 K2G","i":61393},{"s":"FORD-R8092-B46 K2G","i":61055},{"s":"MK-TOY44HPT K2G","i":172993},{"s":"CHRY-1628 K2G","i":103954},{"s":"MK-AUDI-48CAN K2G","i":142614},{"s":"NIS-331 K2G","i":47834},{"s":"MK-TOY44GPT K2G","i":45619},{"s":"FORD-R7989 K2G","i":90653},{"s":"MK-TOY44DPT K2G","i":45614},{"s":"MK-HO05PT K2G","i":113052},{"s":"FOBIK-2106 K2G","i":187533},{"s":"FOBIK-2201 K2G","i":187518},{"s":"MK-CHIP52","i":87130},{"s":"NIS-332 K2G","i":47833},{"s":"FORD-R8150 RC","i":171300},{"s":"FORD-R7986 K2G","i":121620},{"s":"GM-697 K2G","i":150748},{"s":"GM-847 K2G","i":84557},{"s":"GM-961","i":171505},{"s":"MK-B120PT K2G","i":53028},{"s":"CHRY-1648 K2G","i":48539},{"s":"MAZ-412 RC","i":181267},{"s":"FOBIK-2204 K2G","i":187516},{"s":"MK-Y173PT K2G","i":172786},{"s":"GM-849 K2G","i":84555},{"s":"GM-917 K2G","i":60823},{"s":"CHRY-1604-2 K2G","i":203610},{"s":"Blade 150","i":91157},{"s":"Blade 124","i":65258},{"s":"CP-521","i":182880},{"s":"Blade 91","i":45242},{"s":"AUT-IKEYHD5TPR","i":150466},{"s":"CHRY-1642 K2G","i":48743},{"s":"MK-H92PT K2G","i":122059},{"s":"NIS-321 K2G","i":87359},{"s":"ILCO-PH-KK12-P-5 PACK","i":137175},{"s":"DART-3 K2G","i":187530},{"s":"GM-960","i":171503},{"s":"GM-861 K2G","i":84561},{"s":"FORD-R8073-80 K2G","i":150738},{"s":"FOBIK-2157 K2G","i":187527},{"s":"Blade 4","i":45624},{"s":"MK-MAZ24RPT K2G","i":27988},{"s":"CHRY-1615 K2G","i":103957},{"s":"NIS-355 K2G","i":62838},{"s":"XH-CUTTER 25","i":87098},{"s":"NIS-356 K2G","i":48120},{"s":"XH-15MM-CUT","i":87730},{"s":"CHRY-1612-2 K2G","i":203605},{"s":"GM-862","i":182225},{"s":"AUT-IKEYNS3T","i":202537},{"s":"KEN-KMC01-26D-SC1-001","i":203100},{"s":"OL-HU100-10CUT-IGN-AG","i":131884},{"s":"DART-1 K2G","i":187524},{"s":"NIS-335 K2G","i":28024},{"s":"GM-907","i":181133},{"s":"Blade 139","i":130842},{"s":"GM-864 K2G","i":84337},{"s":"GM-850 K2G","i":84340},{"s":"GM-889 K2G","i":84545},{"s":"AUT-IKEYHD4TP","i":150465},{"s":"GM-907 K2G","i":204063},{"s":"FORD-R8134 K2G","i":98937},{"s":"KDY-INSERT 7-5 PACK","i":136658},{"s":"HYU-1248 K2G","i":118998},{"s":"FORD-R8150 K2G","i":41118},{"s":"TOY-250 H K2G","i":105194},{"s":"GM-905","i":181132},{"s":"CHRY-1646","i":181043},{"s":"TOY-269-XHSUPER","i":201042},{"s":"GM-838 K2G","i":119006},{"s":"CP-402","i":161658},{"s":"Blade 113","i":123666},{"s":"ASP-KB-57-101B","i":47175},{"s":"OHT3-1886 K2G","i":41065},{"s":"XH-XSMQB1EN","i":122688},{"s":"FORD-760 K2G","i":104453},{"s":"MAZ-417","i":181273},{"s":"CHRY-1613 K2G","i":103955},{"s":"FOBIK-2105 K2G","i":187531},{"s":"VW-1689","i":182448},{"s":"OHT4-1883 K2G","i":41066},{"s":"TOY-249 H K2G","i":74209},{"s":"JMA-PH-KK10P-5 PACK","i":191202},{"s":"NIS-RHK K2G","i":105169},{"s":"GM-865 K2G","i":84562},{"s":"FORD-R8070-80 K2G","i":104871},{"s":"GM-840 K2G","i":84544},{"s":"GM-880 K2G","i":84338},{"s":"GM-890 K2G","i":84547},{"s":"GM-939","i":200638},{"s":"GM-938 K2G","i":212978},{"s":"CP-400","i":161609},{"s":"NIS-401","i":202431},{"s":"GM-889","i":181124},{"s":"KDY-INSERT 11-5 PACK","i":136747},{"s":"Blade 181","i":197403},{"s":"Blade 75","i":45033},{"s":"MK-HU66T88 K2G","i":124141},{"s":"ILCO-PH-HY15-P-5 PACK","i":136971},{"s":"ILCO-PH-KK10-P-5 PACK","i":136977},{"s":"CHRY-1623 K2G","i":48742},{"s":"JMA-PH-HY18P-5 PACK","i":191209},{"s":"OHT4-1882 K2G","i":41253},{"s":"KIA-1172 K2G","i":105137},{"s":"HYU-1250-B28 K2G","i":123668},{"s":"GM-905 RC","i":200067},{"s":"GM-849","i":181110},{"s":"HYU-1289 K2G","i":105541},{"s":"NIS-344 K2G","i":28297},{"s":"KIA-1194","i":182303},{"s":"GM-863 K2G","i":84556},{"s":"GM-892 K2G","i":84553},{"s":"GM-1003 K2G","i":210376},{"s":"GM-955 K2G","i":210578},{"s":"HYU-1276 K2G","i":105139},{"s":"AUT-IKEYBK5TPR","i":195652},{"s":"GM-984","i":200840},{"s":"AUT-IKEYTY8A4TP","i":203128},{"s":"KIA-1149 RC","i":171669},{"s":"MK-KB-B102-10 PACK","i":136726},{"s":"NIS-332 RC","i":195622},{"s":"GM-937","i":200634},{"s":"GM-928","i":171526},{"s":"GM-961 K2G","i":210276},{"s":"SC-5933402","i":118570},{"s":"Blade 177","i":193019},{"s":"KDY-INSERT 35-5 PACK","i":136679},{"s":"FOBIK-2100 K2G","i":187517},{"s":"HYU-1333 K2G","i":264294},{"s":"GM-925","i":171525},{"s":"Blade 171","i":151553},{"s":"Blade 82","i":87736},{"s":"Blade 45","i":45618},{"s":"MK-CHIP26-1 PACK","i":157398},{"s":"Blade 172","i":150151},{"s":"CP-463","i":161664},{"s":"Blade 143","i":99634},{"s":"KEN-KCL201-SC-ST-C-001","i":202978},{"s":"CHRY-1649","i":181047},{"s":"NIS-366 United States","i":199047},{"s":"OEM-KIA-1183","i":140069},{"s":"CHRY-1626 K2G","i":103953},{"s":"MAZ-424 RC","i":172147},{"s":"KIA-1149","i":182286},{"s":"OEM-HYU-1289","i":140078},{"s":"Blade 48","i":45595},{"s":"FORD-R8163 RC","i":171280},{"s":"TOY-247 H K2G","i":123704},{"s":"HYU-1275 K2G","i":105119},{"s":"HON-500 K2G","i":40720},{"s":"HYU-1258 RC","i":171645},{"s":"HYU-1278-1 K2G","i":105543},{"s":"GM-890","i":181125},{"s":"HYU-1255 K2G","i":99605},{"s":"HON-514 K2G","i":157173},{"s":"TOY-244 K2G","i":74145},{"s":"NIS-341 K2G","i":63680},{"s":"CHRY-1614","i":181018},{"s":"GM-655 K2G","i":150750},{"s":"HYU-1274 RC","i":180748},{"s":"TOY-261 K2G","i":28027},{"s":"MK-SH-SIP22","i":65250},{"s":"Blade 130","i":91155},{"s":"AT-ERK","i":53866},{"s":"FORD-R8073-80 RC","i":171267},{"s":"AUT-IKEYAT6PRHG","i":150483},{"s":"AUT-IKEYRZ4TP","i":150460},{"s":"GM-934","i":171474},{"s":"HYU-1296 RC","i":203555},{"s":"XH-TRACER-PROBE","i":87097},{"s":"AUT-IKEYTY8A3P","i":203126},{"s":"OL-TOY48-IGN-AG","i":131904},{"s":"CHRY-1642 RC","i":171162},{"s":"SBP016","i":235376},{"s":"KIA-1196 RC","i":171671},{"s":"GM-FLIP RC 8","i":171462},{"s":"GM-833 RC","i":180716},{"s":"AUT-IKEYHY4TP","i":150467},{"s":"TOY-358 K2G","i":239276},{"s":"VW-1693 AM","i":156653},{"s":"GM-937 K2G","i":270594},{"s":"GM-938 RC","i":204161},{"s":"KDY-INSERT 42-5 PACK","i":137064},{"s":"GM-986","i":199452},{"s":"SC-5934960","i":90651},{"s":"CHRY-1651 K2G","i":100268},{"s":"GM-925 K2G","i":201077},{"s":"ILCO-B120PT","i":104546},{"s":"TOY-320 K2G","i":291095},{"s":"OEM-GM-947","i":213576},{"s":"HYU-1307-B","i":182275},{"s":"NIS-319 K2G","i":63685},{"s":"GM-989","i":202337},{"s":"HYU-1258 K2G","i":199733},{"s":"GM-936","i":171435},{"s":"Blade 51","i":167868},{"s":"Blade 148","i":132349},{"s":"TOY-210 PRO","i":125298},{"s":"NIS-397","i":202314},{"s":"NIS-399 RC","i":308594},{"s":"K2G-TCR-108","i":110700},{"s":"GM-712 K2G","i":104489},{"s":"GM-922 K2G","i":210577},{"s":"SC-708616","i":121938},{"s":"VW-1720 K2G","i":200738},{"s":"HYU-1293 K2G","i":199746},{"s":"NIS-386 4900 W EXPRESSWAY 83","i":201335},{"s":"TOY-350 K2G","i":338496},{"s":"HON-521 K2G SUITE 124","i":90239},{"s":"NIS-356","i":181323},{"s":"KIA-1196 K2G","i":196788},{"s":"NIS-366","i":199047},{"s":"NIS-386","i":201335},{"s":"KEN-KCL201-SC-PS-001","i":203001},{"s":"CHRY-1637 K2G","i":48741},{"s":"MAZ-320 K2G","i":105157},{"s":"CHRY-1660 K2G","i":132369},{"s":"SC-5928819","i":111977},{"s":"CHRY-1612 RC","i":171159},{"s":"BLADE 112 NO HOLE","i":73923},{"s":"K2G-MOUSEPAD","i":110732},{"s":"KIA-1146-1 K2G","i":122085},{"s":"MAZ-417 RC","i":172144},{"s":"HYU-1256 K2G","i":99606},{"s":"ILCO-PH-HY18-P-5 PACK","i":136964},{"s":"FOBIK-2205","i":182188},{"s":"CAD-1178","i":181000},{"s":"KIA-1167 K2G","i":118994},{"s":"TOY-214 H PRO K2G","i":125294},{"s":"CHRY-1607 K2G","i":63111},{"s":"CAD-1171 RC","i":171518},{"s":"FORD-R8149 K2G","i":121360},{"s":"HON-500 D2 RC","i":171961},{"s":"HON-488 K2G","i":150742},{"s":"CHRY-1615 RC","i":171150},{"s":"VW-1691 K2G","i":61550},{"s":"MAZ-423","i":181278},{"s":"FOBIK-2157 PX K2G","i":188042},{"s":"HYU-1305 K2G","i":105123},{"s":"ILCO-PH-HY18R-P-5 PACK","i":136976},{"s":"GM-867","i":181121},{"s":"GM-840","i":181107},{"s":"SC-596758","i":34558},{"s":"Pad 65","i":157345},{"s":"VW-1689-XHSUPER","i":172660},{"s":"GM-874","i":171384},{"s":"SC-5925872","i":98223},{"s":"FORD-R7032 AM","i":154979},{"s":"Blade 149","i":123929},{"s":"HON-501 D1 K2G","i":150167},{"s":"OEM-GM-1004","i":200371},{"s":"HON-517 K2G","i":150168},{"s":"ILCO-PH-B102-P-5 PACK","i":137009},{"s":"FIAT-3","i":181064},{"s":"GM-661 K2G","i":104485},{"s":"GM-893","i":181127},{"s":"GM-864","i":181118},{"s":"NIS-359 K2G","i":62839},{"s":"JMA-PH-HY15P-5 PACK","i":191204},{"s":"CHRY-1607","i":181012},{"s":"CAD-1185","i":181004},{"s":"KIA-1189","i":182301},{"s":"HYU-1301","i":181193},{"s":"OL-CY24-AG","i":131871},{"s":"VW-1702","i":172673},{"s":"MAZ-424 K2G","i":200877},{"s":"HYU-1286 K2G","i":118997},{"s":"GM-921","i":181134},{"s":"FOBIK-2103 PX RC","i":193259},{"s":"TOY-242 RC","i":181369},{"s":"MAZ-425","i":172151},{"s":"TOY-242 K2G","i":48468},{"s":"CHRY-1624 K2G","i":103950},{"s":"HON-501 RC","i":172028},{"s":"KIA-1164 RC","i":171691},{"s":"TOY-269 K2G","i":28026},{"s":"MAZ-426","i":172139},{"s":"OL-DECODER-FO38-AG","i":134185},{"s":"OEM-GM-938","i":187742},{"s":"GM-961 RC","i":201264},{"s":"TOY-209 G K2G","i":105188},{"s":"TOY-257","i":181375},{"s":"SBP053","i":199268},{"s":"NIS-391","i":202567},{"s":"Blade 152","i":48107},{"s":"OEM-GM-863","i":140124},{"s":"NIS-354 K2G","i":105107},{"s":"OL-HU101-V3-CUTOUT-AG","i":202859},{"s":"OEM-HYU-1269","i":139899},{"s":"AUT-IKEYCR4PR","i":150461},{"s":"HYU-1291 K2G","i":199756},{"s":"AD-ADC2017","i":173520},{"s":"NIS-RHK RC","i":172257},{"s":"FORD-R8283","i":171210},{"s":"FORD-R8182 K2G","i":93879},{"s":"AUT-IKEYAT7TPRS","i":150485},{"s":"HYU-1267 K2G","i":199752},{"s":"HYU-1347","i":201534},{"s":"AUT-IKEYTY8A3T","i":203127},{"s":"OEM-GM-946","i":213476},{"s":"SUB-938 K2G","i":118990},{"s":"GM-990","i":199818},{"s":"SC-5927058","i":111949},{"s":"TOY-295","i":172523},{"s":"OEM-HYU-1333","i":150636},{"s":"AUT-IKEYAT2","i":200823},{"s":"CAD-1171 K2G","i":84550},{"s":"GM-927","i":171506},{"s":"KL-PH-TR47-P-5 PACK","i":197016},{"s":"TOY-267 K2G","i":121216},{"s":"FORD-761 K2G","i":104455},{"s":"AD-ADC2011","i":118572},{"s":"AUT-IKEYAT3T","i":201515},{"s":"GM-910 RC","i":277294},{"s":"TOY-270 K2G","i":121214},{"s":"OEM-GM-1019","i":246193},{"s":"TOY-214 G K2G","i":105180},{"s":"KIA-1191","i":181237},{"s":"GM-931 K2G","i":210876},{"s":"JMA-PH-HY18RP-5 PACK","i":191210},{"s":"KDY-INSERT 19-5 PACK","i":151027},{"s":"KIA-1162 K2G","i":118995},{"s":"KDY-INSERT 20-5 PACK","i":138534},{"s":"KDY-INSERT 52-5 PACK","i":138537},{"s":"KDY-INSERT 39-5 PACK","i":136694},{"s":"KDY-INSERT 6-5 PACK","i":136700},{"s":"KDY-INSERT 21-5 PACK","i":136670},{"s":"ROLL PIN 1- 500 PACK","i":119642},{"s":"GM-1019","i":246192},{"s":"OEM-KIA-1223","i":171776},{"s":"OEM-INF-1537","i":138810},{"s":"TOY-318","i":172452},{"s":"AUT-IKEYAT4TR","i":252591},{"s":"XH-XP-005L DOLPHIN","i":57849},{"s":"CHRY-1661","i":181054},{"s":"TOY-270","i":181382},{"s":"TOY-249 H RC","i":182403},{"s":"MK-SIP22-MQB K2G","i":173521},{"s":"TOY-205 K2G","i":130794},{"s":"TOY-257 K2G","i":93871},{"s":"TOY-349 K2G","i":238076},{"s":"ILCO-PH-B89-P-5 PACK","i":137031},{"s":"HYU-1320 RC","i":257592},{"s":"CP-208","i":27442},{"s":"CP-394","i":168082},{"s":"CP-694","i":314495},{"s":"HON-571","i":196273},{"s":"HON-526 D1 K2G","i":197163},{"s":"MAZ-417 K2G","i":200874},{"s":"KEN-KMC01-10B-SC1-001","i":202946},{"s":"KEN-KTMC01-26D-001","i":202944},{"s":"KLOM-JSSY-28-PLPS","i":200826},{"s":"TOY-252 K2G","i":48469},{"s":"TOY-254 K2G","i":93870},{"s":"GM-863","i":181117},{"s":"CP-414","i":160781},{"s":"CP-412","i":160652},{"s":"GM-984 K2G United States","i":320895},{"s":"CORVETTE-28","i":204200},{"s":"GM-933","i":171510},{"s":"KIA-1228","i":202274},{"s":"GM-1018","i":332994},{"s":"TOY-316 K2G","i":235676},{"s":"MAZ-429 K2G SUITE 124","i":203473},{"s":"MAZ-428 K2G","i":203474},{"s":"OEM-HYU-1296","i":138746},{"s":"GM-1027 K2G","i":320494},{"s":"AUT-IKEYBK4TP","i":195651},{"s":"AUT-IKEYVW3T","i":195653},{"s":"AUT-IKEYRZ3T","i":200822},{"s":"CHRY-1649 K2G","i":100266},{"s":"TOY-133 K2G","i":105442},{"s":"ASP-F-00-501","i":124329},{"s":"FORD-R8150","i":181097},{"s":"SUB-941 K2G","i":57890},{"s":"GM-1027","i":280994}];
+
+const SAVE_KEY = 'ki_oem_progress_v1';
+let rows = [];
+let running = false, curIdx = 0, searchQ = '', statusF = '';
+
+function loadSaved() {
+  try {
+    const saved = localStorage.getItem(SAVE_KEY);
+    if (saved) {
+      const data = JSON.parse(saved);
+      rows = KEYS.map(k => {
+        const found = data.find(d => d.i === k.i);
+        return found || { s: k.s, i: k.i, status: 'pending', oem: [], fcc: [], mpn: [], name: '' };
+      });
+      curIdx = rows.findIndex(r => r.status === 'pending' || r.status === 'running');
+      if (curIdx === -1) curIdx = rows.length;
+      rows.forEach(r => { if (r.status === 'running') r.status = 'pending'; });
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(rows));
+    const el = document.getElementById('savedMsg');
+    el.style.display = 'inline';
+    setTimeout(() => el.style.display = 'none', 1500);
+  } catch(e) {}
+}
+
+function getStatus(r) {
+  if (r.status === 'pending' || r.status === 'running') return r.status;
+  const has = (r.oem||[]).length + (r.fcc||[]).length + (r.mpn||[]).length;
+  if (has === 0) return 'error';
+  if ((r.oem||[]).length && (r.fcc||[]).length && (r.mpn||[]).length) return 'ok';
+  return 'partial';
+}
+
+function parseHTML(html) {
+  const oem = [], fcc = [], mpn = [];
+  // OEM pattern
+  const oemM = html.match(/OEM[:\s]*([^<\n]{3,200})/i);
+  if (oemM) {
+    oemM[1].split(/[,;·•|]+/).map(v => v.trim().replace(/[^\w\-\s]/g,'')).filter(v => v.length > 1 && v.length < 50 && /\d/.test(v)).forEach(v => { if (!oem.includes(v)) oem.push(v); });
+  }
+  // FCC pattern
+  const fccM = html.match(/FCC[:\s#ID]*([^<\n]{2,100})/i);
+  if (fccM) {
+    fccM[1].split(/[,;·•|]+/).map(v => v.trim().replace(/[^\w\-]/g,'')).filter(v => v.length > 2 && v.length < 40).slice(0,5).forEach(v => { if (!fcc.includes(v)) fcc.push(v); });
+  }
+  // MPN pattern
+  const mpnM = html.match(/MPN[:\s]*([^<\n]{2,100})/i);
+  if (mpnM) {
+    mpnM[1].split(/[,;·•|]+/).map(v => v.trim().replace(/[^\w\-]/g,'')).filter(v => v.length > 1 && v.length < 40).slice(0,5).forEach(v => { if (!mpn.includes(v)) mpn.push(v); });
+  }
+  // name
+  const nameM = html.match(/<title>([^<]+)<\/title>/i);
+  const name = nameM ? nameM[1].replace(/\s*[-|].*$/, '').trim() : '';
+  return { oem: oem.slice(0,10), fcc: fcc.slice(0,5), mpn: mpn.slice(0,5), name };
+}
+
+async function fetchProduct(row) {
+  const urls = [
+    `https://keyinnovations.com/products/?productId=${row.i}`,
+    `https://keyinnovations.com/?productId=${row.i}`,
+  ];
+  for (const url of urls) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(12000), mode: 'cors' });
+      if (!r.ok) continue;
+      const html = await r.text();
+      if (html.length < 500) continue;
+      const res = parseHTML(html);
+      if (res.oem.length || res.fcc.length || res.mpn.length) return res;
+    } catch(e) {}
+  }
+  return { oem: [], fcc: [], mpn: [], name: '' };
+}
+
+async function startProcess() {
+  if (running) return;
+  running = true;
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnStop').disabled = false;
+
+  const pending = rows.map((r,i) => ({r,i})).filter(({r}) => { const s=getStatus(r); return s==='pending'||s==='error'; });
+
+  for (let p = 0; p < pending.length && running; p++) {
+    const { r, i } = pending[p];
+    curIdx = i;
+    rows[i].status = 'running';
+    updateRow(i);
+    document.getElementById('log').textContent = `[${p+1}/${pending.length}] Buscando: ${r.s} (Item #${r.i})...`;
+    document.getElementById('pb').style.width = Math.round((p / pending.length) * 100) + '%';
+
+    const res = await fetchProduct(r);
+    rows[i].oem = res.oem;
+    rows[i].fcc = res.fcc;
+    rows[i].mpn = res.mpn;
+    rows[i].name = res.name;
+    rows[i].status = 'done';
+    updateRow(i);
+    updateStats();
+
+    if (p % 10 === 0) saveProgress();
+    await new Promise(r => setTimeout(r, +document.getElementById('delay').value));
+  }
+
+  saveProgress();
+  running = false;
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnStop').disabled = true;
+  document.getElementById('btnExp').disabled = false;
+  const errs = rows.filter(r => getStatus(r)==='error').length;
+  document.getElementById('btnRetry').disabled = errs === 0;
+  document.getElementById('pb').style.width = '100%';
+  document.getElementById('log').textContent = errs > 0 ? `Completado. ${errs} productos sin datos — usa "Reintentar errores".` : '¡Completado! Todos los productos procesados. Exporta el CSV.';
+}
+
+function pauseProcess() {
+  running = false;
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnStop').disabled = true;
+  saveProgress();
+  document.getElementById('log').textContent = 'Pausado. Tu progreso está guardado. Presiona Iniciar para continuar.';
+}
+
+function retryErrors() {
+  rows.forEach(r => { if (getStatus(r)==='error') r.status='pending'; });
+  renderTable(); updateStats(); startProcess();
+}
+
+function clearSaved() {
+  if (!confirm('¿Seguro que quieres borrar todo el progreso y empezar desde cero?')) return;
+  localStorage.removeItem(SAVE_KEY);
+  rows = KEYS.map(k => ({ s: k.s, i: k.i, status: 'pending', oem: [], fcc: [], mpn: [], name: '' }));
+  running = false; curIdx = 0;
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnStop').disabled = true;
+  document.getElementById('btnExp').disabled = true;
+  document.getElementById('btnRetry').disabled = true;
+  document.getElementById('pb').style.width = '0%';
+  document.getElementById('log').textContent = 'Reiniciado. Presiona Iniciar para comenzar.';
+  renderTable(); updateStats();
+}
+
+function updateStats() {
+  let ok=0,part=0,err=0,pend=0;
+  rows.forEach(r => { const s=getStatus(r); if(s==='ok')ok++; else if(s==='partial')part++; else if(s==='error')err++; else pend++; });
+  document.getElementById('s1').textContent = ok;
+  document.getElementById('s2').textContent = part;
+  document.getElementById('s3').textContent = err;
+  document.getElementById('s4').textContent = pend;
+  document.getElementById('btnExp').disabled = (ok+part+err) === 0;
+  document.getElementById('btnRetry').disabled = err === 0;
+}
+
+function tagsHtml(arr, cls) {
+  if (!arr || !arr.length) return '<span style="color:#9ca3af;font-size:9px">—</span>';
+  return '<div class="tags">' + arr.map(v => `<span class="tag ${cls}">${v}</span>`).join('') + '</div>';
+}
+
+function badgeHtml(r) {
+  const s = getStatus(r);
+  if (s==='pending') return '<span class="badge bp">Pendiente</span>';
+  if (s==='running') return '<span class="badge bw">Buscando…</span>';
+  if (s==='ok') return '<span class="badge bo">Completo</span>';
+  if (s==='partial') return '<span class="badge bw">Parcial</span>';
+  return '<span class="badge be">Sin datos</span>';
+}
+
+function rowVisible(r) {
+  const s = getStatus(r);
+  if (statusF && s !== statusF) return false;
+  if (!searchQ) return true;
+  const q = searchQ.toLowerCase();
+  return r.s.toLowerCase().includes(q) || String(r.i).includes(q) ||
+    (r.oem||[]).join(' ').toLowerCase().includes(q) ||
+    (r.fcc||[]).join(' ').toLowerCase().includes(q) ||
+    (r.mpn||[]).join(' ').toLowerCase().includes(q);
+}
+
+function updateRow(i) {
+  const tr = document.getElementById('r'+i);
+  if (!tr) return;
+  const r = rows[i];
+  tr.cells[2].innerHTML = badgeHtml(r);
+  tr.cells[3].innerHTML = tagsHtml(r.oem,'toem');
+  tr.cells[4].innerHTML = tagsHtml(r.fcc,'tfcc');
+  tr.cells[5].innerHTML = tagsHtml(r.mpn,'tmpn');
+  tr.className = r.status==='running' ? 'cur' : '';
+  tr.style.display = rowVisible(r) ? '' : 'none';
+}
+
+function renderTable() {
+  document.getElementById('tbody').innerHTML = rows.map((r,i) => `
+    <tr id="r${i}" class="${r.status==='running'?'cur':''}" style="${rowVisible(r)?'':'display:none'}">
+      <td style="font-weight:600">${r.s}</td>
+      <td style="color:#6b7280">${r.i}</td>
+      <td>${badgeHtml(r)}</td>
+      <td>${tagsHtml(r.oem,'toem')}</td>
+      <td>${tagsHtml(r.fcc,'tfcc')}</td>
+      <td>${tagsHtml(r.mpn,'tmpn')}</td>
+    </tr>`).join('');
+}
+
+function applyFilter() {
+  searchQ = document.getElementById('search').value;
+  statusF = document.getElementById('fSt').value;
+  rows.forEach((_,i) => {
+    const tr = document.getElementById('r'+i);
+    if (tr) tr.style.display = rowVisible(rows[i]) ? '' : 'none';
+  });
+}
+
+function exportCSV() {
+  const lines = ['\uFEFFSKU,Mfg Item #,Nombre del producto,OEM Numbers,FCC ID,MPN,Estado'];
+  rows.forEach(r => {
+    const q = v => `"${(v||'').replace(/"/g,"'")}"`;
+    lines.push([q(r.s), r.i, q(r.name), q((r.oem||[]).join(' | ')), q((r.fcc||[]).join(' | ')), q((r.mpn||[]).join(' | ')), q(getStatus(r))].join(','));
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8'}));
+  a.download = 'llaves_OEM_FCC_MPN.csv';
+  a.click();
+}
+
+// Init
+if (!loadSaved()) {
+  rows = KEYS.map(k => ({ s: k.s, i: k.i, status: 'pending', oem: [], fcc: [], mpn: [], name: '' }));
+}
+renderTable();
+updateStats();
+const doneCount = rows.filter(r => getStatus(r) !== 'pending').length;
+if (doneCount > 0) {
+  document.getElementById('log').textContent = `Progreso cargado: ${doneCount} productos ya procesados. Presiona Iniciar para continuar.`;
+  document.getElementById('btnExp').disabled = false;
+}
+</script>
+</body>
+</html>
